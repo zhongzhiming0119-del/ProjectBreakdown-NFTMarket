@@ -17,7 +17,7 @@ import (
 const (
 	// port       = ":9000"
 	repoRoot          = ""
-	defaultConfigPath = "/Users/zzm/projects/ProjectBreakdown-NFTMarket/EasySwapBackend/src/config/config.toml"
+	defaultConfigPath = "./config/config.toml"
 )
 
 func main() {
