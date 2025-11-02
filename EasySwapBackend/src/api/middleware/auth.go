@@ -35,6 +35,12 @@ func AuthMiddleWare(ctx *xkv.Store) gin.HandlerFunc {
 		// cache:es:login:address:data:<用户地址>
 		values := c.Request.Header.Get("session_id")
 		if values == "" {
+			// Try to get from cookie
+			if cookie, err := c.Cookie("session_id"); err == nil {
+				values = cookie
+			}
+		}
+		if values == "" {
 			c.Next()
 			return
 		}
@@ -70,6 +76,12 @@ func AuthMiddleWare(ctx *xkv.Store) gin.HandlerFunc {
 
 func GetAuthUserAddress(c *gin.Context, ctx *xkv.Store) ([]string, error) {
 	values := c.Request.Header.Get("session_id")
+	if values == "" {
+		// Try to get from cookie
+		if cookie, err := c.Cookie("session_id"); err == nil {
+			values = cookie
+		}
+	}
 	if values == "" {
 		return nil, errors.New("failed on get token")
 	}

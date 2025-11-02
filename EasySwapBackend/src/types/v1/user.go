@@ -24,3 +24,7 @@ type UserLoginMsgResp struct {
 type UserSignStatusResp struct {
 	IsSigned bool `json:"is_signed"`
 }
+
+type ListUserSelectedNftResp struct {
+	NftInfo
+}

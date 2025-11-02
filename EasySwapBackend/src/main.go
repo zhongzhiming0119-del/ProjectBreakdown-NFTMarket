@@ -1,22 +1,28 @@
 package main
 
 import (
+	"context"
 	"flag"
+	"fmt"
 	_ "net/http/pprof"
+	"os"
 
 	"github.com/ProjectsTask/EasySwapBackend/src/api/router"
 	"github.com/ProjectsTask/EasySwapBackend/src/app"
 	"github.com/ProjectsTask/EasySwapBackend/src/config"
+	"github.com/ProjectsTask/EasySwapBackend/src/listener"
 	"github.com/ProjectsTask/EasySwapBackend/src/service/svc"
 )
 
 const (
 	// port       = ":9000"
 	repoRoot          = ""
-	defaultConfigPath = "./config/config.toml"
+	defaultConfigPath = "/Users/zzm/projects/ProjectBreakdown-NFTMarket/EasySwapBackend/src/config/config.toml"
 )
 
 func main() {
+	wd, _ := os.Getwd()
+	fmt.Println("Current working directory:", wd)
 	conf := flag.String("conf", defaultConfigPath, "conf file path")
 	flag.Parse()
 	c, err := config.UnmarshalConfig(*conf)
@@ -34,6 +40,9 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	// Start listeners
+	listener.New(c, context.Background(), serverCtx).Start()
+	
 	// Initialize router
 	r := router.NewRouter(serverCtx)
 	app, err := app.NewPlatform(c, r, serverCtx)

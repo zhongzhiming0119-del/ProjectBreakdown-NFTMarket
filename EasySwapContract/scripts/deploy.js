@@ -36,7 +36,13 @@ async function main() {
   const esVault = await (
     await ethers.getContractFactory("EasySwapVault")
   ).attach(esVaultAddress)
-  tx = await esVault.setOrderBook(esDexAddress)
+
+  const owner = await esVault.owner();
+  console.log("Current owner:", owner);
+  console.log("Deployer address:", deployer.address);
+  console.log("Is deployer owner?", owner === deployer.address);
+
+  tx = await esVault.setOrderBook(esDexAddress, { gasLimit: 500000 })
   await tx.wait()
   console.log("esVault setOrderBook tx:", tx.hash)
 }

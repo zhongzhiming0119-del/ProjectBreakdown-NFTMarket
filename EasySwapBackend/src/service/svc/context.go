@@ -2,8 +2,10 @@ package svc
 
 import (
 	"context"
+	"net/url"
 
 	"github.com/ProjectsTask/EasySwapBase/chain/nftchainservice"
+	"github.com/ProjectsTask/EasySwapBase/coingeckoclient"
 	"github.com/ProjectsTask/EasySwapBase/logger/xzap"
 	"github.com/ProjectsTask/EasySwapBase/stores/gdb"
 	"github.com/ProjectsTask/EasySwapBase/stores/xkv"
@@ -25,6 +27,8 @@ type ServerCtx struct {
 	KvStore  *xkv.Store
 	RankKey  string
 	NodeSrvs map[int64]*nftchainservice.Service
+	// CoinGecko Client
+	CckClient *coingeckoclient.CoinGeckoClient
 }
 
 func NewServiceContext(c *config.Config) (*ServerCtx, error) {
@@ -82,5 +86,19 @@ func NewServiceContext(c *config.Config) (*ServerCtx, error) {
 
 	serverCtx.NodeSrvs = nodeSrvs
 
+	// CoinGecko Client
+	coinGeckoOption := coingeckoclient.WithAPIKey(c.CoingeckoCfg.ApiKey)
+	if c.CoingeckoCfg.IsProAPI {
+		coinGeckoOption = coingeckoclient.WithProAPI()
+	}
+	if c.CoingeckoCfg.ProxyUrl != "" {
+		proxyURL, err := url.Parse(c.CoingeckoCfg.ProxyUrl)
+		if err != nil {
+			errors.Wrap(err, "coingeckoclient proxy url parse error")
+		} else {
+			coinGeckoOption = coingeckoclient.WithProxy(proxyURL)
+		}
+	}
+	serverCtx.CckClient = coingeckoclient.NewCoinGeckoClient(coinGeckoOption)
 	return serverCtx, nil
 }

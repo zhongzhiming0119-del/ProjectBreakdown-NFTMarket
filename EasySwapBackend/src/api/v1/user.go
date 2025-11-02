@@ -6,6 +6,7 @@ import (
 	"github.com/ProjectsTask/EasySwapBase/xhttp"
 	"github.com/gin-gonic/gin"
 
+	"github.com/ProjectsTask/EasySwapBackend/src/api/middleware"
 	"github.com/ProjectsTask/EasySwapBackend/src/service/svc"
 	"github.com/ProjectsTask/EasySwapBackend/src/service/v1"
 	"github.com/ProjectsTask/EasySwapBackend/src/types/v1"
@@ -18,7 +19,14 @@ func UserLoginHandler(svcCtx *svc.ServerCtx) gin.HandlerFunc {
 			xhttp.Error(c, err)
 			return
 		}
+		// 从请求头中获取Signature
+		signature := c.Request.Header.Get("X-Signature")
+		req.Signature = signature
 
+		// 参数校验
+		if req.Signature == "" {
+			xhttp.Error(c, errcode.NewCustomErr("signature is nil"))
+		}
 		if err := validator.Verify(&req); err != nil {
 			xhttp.Error(c, errcode.NewCustomErr(err.Error()))
 			return
@@ -69,5 +77,73 @@ func GetSigStatusHandler(svcCtx *svc.ServerCtx) gin.HandlerFunc {
 		}
 
 		xhttp.OkJson(c, res)
+	}
+}
+
+// 添加自选NFT
+func AddSelectedNftHandler(svcCtx *svc.ServerCtx) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		nftId := c.Query("nft_id")
+		if nftId == "" {
+			xhttp.Error(c, errcode.NewCustomErr("nft id is null"))
+			return
+		}
+
+		addrs, err := middleware.GetAuthUserAddress(c, svcCtx.KvStore)
+		if err != nil {
+			xhttp.Error(c, errcode.NewCustomErr("failed on get user address"))
+			return
+		}
+
+		if err := service.AddSelectedNft(c.Request.Context(), svcCtx, addrs[0], nftId); err != nil {
+			xhttp.Error(c, errcode.NewCustomErr(err.Error()))
+			return
+		}
+
+		xhttp.OkJson(c, nil)
+	}
+}
+
+// 删除自选NFT
+func DelSelectedNftHandler(svcCtx *svc.ServerCtx) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		nftId := c.Query("nft_id")
+		if nftId == "" {
+			xhttp.Error(c, errcode.NewCustomErr("nft id is null"))
+			return
+		}
+
+		addrs, err := middleware.GetAuthUserAddress(c, svcCtx.KvStore)
+		if err != nil {
+			xhttp.Error(c, errcode.NewCustomErr("failed on get user address"))
+			return
+		}
+
+		if err := service.DelSelectedNft(c.Request.Context(), svcCtx, addrs[0], nftId); err != nil {
+			xhttp.Error(c, errcode.NewCustomErr(err.Error()))
+			return
+		}
+
+		xhttp.OkJson(c, nil)
+	}
+}
+// 自选NFT列表
+func ListSelectedNftHandler(svcCtx *svc.ServerCtx) gin.HandlerFunc {
+	return func(c *gin.Context) {
+
+		addrs, err := middleware.GetAuthUserAddress(c, svcCtx.KvStore)
+		if err != nil {
+			xhttp.Error(c, errcode.NewCustomErr("failed on get user address"))
+			return
+		}
+
+		res, err := service.ListSelectedNft(c.Request.Context(), svcCtx, addrs[0])
+		if err != nil {
+			xhttp.Error(c, errcode.NewCustomErr(err.Error()))
+			return
+		}
+
+		xhttp.OkJson(c, res)
+
 	}
 }

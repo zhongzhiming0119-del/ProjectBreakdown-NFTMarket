@@ -8,7 +8,8 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/v1/:path*",
-        destination: "http://api-nft.rcc-tec.xyz/api/v1/:path*", // 开发环境
+        //destination: "http://api-nft.rcc-tec.xyz/api/v1/:path*", // 开发环境
+        destination: "http://127.0.0.1/api/v1/:path*",
       },
     ];
     // }

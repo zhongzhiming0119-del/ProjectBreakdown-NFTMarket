@@ -15,11 +15,13 @@ type Config struct {
 	ProjectCfg *ProjectCfg     `toml:"project_cfg" mapstructure:"project_cfg" json:"project_cfg"`
 	Log        logging.LogConf `toml:"log" json:"log"`
 	//ImageCfg       *image.Config     `toml:"image_cfg" mapstructure:"image_cfg" json:"image_cfg"`
-	DB             gdb.Config        `toml:"db" json:"db"`
-	Kv             *KvConf           `toml:"kv" json:"kv"`
-	Evm            *erc.NftErc       `toml:"evm" json:"evm"`
-	MetadataParse  *MetadataParse    `toml:"metadata_parse" mapstructure:"metadata_parse" json:"metadata_parse"`
-	ChainSupported []*ChainSupported `toml:"chain_supported" mapstructure:"chain_supported" json:"chain_supported"`
+	DB              gdb.Config        `toml:"db" json:"db"`
+	Kv              *KvConf           `toml:"kv" json:"kv"`
+	Evm             *erc.NftErc       `toml:"evm" json:"evm"`
+	MetadataParse   *MetadataParse    `toml:"metadata_parse" mapstructure:"metadata_parse" json:"metadata_parse"`
+	ChainSupported  []*ChainSupported `toml:"chain_supported" mapstructure:"chain_supported" json:"chain_supported"`
+	CoingeckoCfg    *CoingeckoCfg     `toml:"coingecko_cfg" mapstructure:"coingecko_cfg" json:"coingecko_cfg"`
+	NftPriceWarnCfg `toml:"nft_price_warn_cfg" mapstructure:"nft_price_warn_cfg" json:"nft_price_warn_cfg"`
 }
 
 type ProjectCfg struct {
@@ -54,6 +56,16 @@ type ChainSupported struct {
 	Name     string `toml:"name" mapstructure:"name" json:"name"`
 	ChainID  int    `toml:"chain_id" mapstructure:"chain_id" json:"chain_id"`
 	Endpoint string `toml:"endpoint" mapstructure:"endpoint" json:"endpoint"`
+}
+
+type CoingeckoCfg struct {
+	ApiKey   string `toml:"api_key" mapstructure:"api_key" json:"api_key"`
+	IsProAPI bool   `toml:"is_pro_api" mapstructure:"is_pro_api" json:"is_pro_api"`
+	ProxyUrl string `toml:"proxy_url" mapstructure:"proxy_url" json:"proxy_url"`
+}
+
+type NftPriceWarnCfg struct {
+	NftFloorPriceDiffWarnThreshold float64 `toml:"nft_floor_price_diff_warn_threshold" mapstructure:"nft_floor_price_diff_warn_threshold" json:"nft_floor_price_diff_warn_threshold"`
 }
 
 // UnmarshalConfig unmarshal conifg file

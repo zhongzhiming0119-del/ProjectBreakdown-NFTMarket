@@ -17,6 +17,13 @@ func loadV1(r *gin.Engine, svcCtx *svc.ServerCtx) {
 		user.POST("/login", v1.UserLoginHandler(svcCtx))                       // 登陆
 		user.GET("/:address/sig-status", v1.GetSigStatusHandler(svcCtx))       // 获取用户签名状态
 	}
+	userOp := apiV1.Group("/user/op")
+	userOp.Use(middleware.AuthMiddleWare(svcCtx.KvStore))
+	{
+		userOp.GET("/selected-nft/add", v1.AddSelectedNftHandler(svcCtx)) // 添加用户自选NFT
+		userOp.GET("/selected-nft/del", v1.DelSelectedNftHandler(svcCtx)) // 删除用户自选NFT
+		userOp.GET("/selected-nft/list", v1.ListSelectedNftHandler(svcCtx)) // 用户自选NFT列表
+	}
 
 	collections := apiV1.Group("/collections")
 	{
@@ -53,5 +60,12 @@ func loadV1(r *gin.Engine, svcCtx *svc.ServerCtx) {
 	orders := apiV1.Group("/bid-orders")
 	{
 		orders.GET("", v1.OrderInfosHandler(svcCtx)) // 批量查询出价信息
+	}
+
+	nfts := apiV1.Group("/nfts")
+	{
+		nfts.GET("/syncnfts", v1.SyncNftsHandler(svcCtx)) // 同步CoinGecko的NFT数据
+		nfts.GET("/data/:nftId", v1.GetNftDataHandler(svcCtx)) // 查询单个NFT data
+		nfts.GET("/search", v1.SearchNftsHandler(svcCtx)) // 查询nfts
 	}
 }

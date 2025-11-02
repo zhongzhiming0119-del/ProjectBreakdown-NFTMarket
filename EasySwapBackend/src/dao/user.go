@@ -2,11 +2,25 @@ package dao
 
 import (
 	"context"
+	"time"
 
 	"github.com/ProjectsTask/EasySwapBase/stores/gdb/orderbookmodel/base"
 	"github.com/ProjectsTask/EasySwapBase/stores/gdb/orderbookmodel/multi"
 	"github.com/pkg/errors"
+	"gorm.io/gorm/clause"
 )
+
+func (d *Dao) GetUserByAddress(ctx context.Context, userAddr string) (base.User, error) {
+	var userInfo base.User
+	db := d.DB.WithContext(ctx).Table(base.UserTableName()).
+		Where("address = ?", userAddr).
+		Find(&userInfo)
+	if db.Error != nil {
+		return userInfo, errors.Wrap(db.Error, "failed on get user info")
+	}
+
+	return userInfo, nil
+}
 
 func (d *Dao) GetUserSigStatus(ctx context.Context, userAddr string) (bool, error) {
 	var userInfo base.User
@@ -49,4 +63,28 @@ func (d *Dao) QueryUserBids(ctx context.Context, chain string, userAddrs []strin
 	}
 
 	return userBids, nil
+}
+
+// 添加用户收藏的NFT
+func (d *Dao) AddSelectedNfts(ctx context.Context, userId int64, nftId string) error {
+	db := d.DB.WithContext(ctx).Table(base.UserSelectedNftTableName())
+	err := db.Clauses(clause.OnConflict{
+		// Specify columns to check for conflict (usually primary key or unique index)
+		Columns: []clause.Column{{Name: "userId"}, {Name: "nftId"}},
+		// Define what to do on conflict - update specific fields
+		DoUpdates: clause.AssignmentColumns([]string{"update_time"}),
+	}).Create(&base.UserSelectedNft{
+		UserId:     userId,
+		NftId:      nftId,
+		CreateTime: time.Now().UnixMilli(),
+		UpdateTime: time.Now().UnixMilli(),
+	}).Error
+	return err
+}
+
+// 删除用户收藏的NFT
+func (d *Dao) DelSelectedNfts(ctx context.Context, userId int64, nftId string) error {
+	return d.DB.WithContext(ctx).Table(base.UserSelectedNftTableName()).
+		Where("user_id = ? AND nft_id = ?", userId, nftId).
+		Delete(&base.UserSelectedNft{}).Error
 }
